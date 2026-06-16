@@ -1,4 +1,10 @@
-# Guide LaTeX - Formules Mathématiques dans les FlashCards
+# Guide Markdown + LaTeX - Formules Mathématiques dans les FlashCards
+
+## 🎉 Nouveau : Système Hybride Markdown + Math
+
+Le projet utilise maintenant un système hybride qui combine :
+- **Markdown** pour le formatage du texte (titres, listes, gras...)
+- **MathRenderer** pour les formules LaTeX
 
 ## Règle n°1 : Les backslashes
 
@@ -18,7 +24,7 @@ question: `Calculer $\frac{3}{4} + \frac{5}{6}$`
 **Pourquoi ?** JavaScript utilise `\` comme caractère d'échappement.
 `\\frac` dans le code source → `\frac` à l'exécution → MathRenderer comprend.
 
-## Délimiteurs
+## Délimiteurs mathématiques
 
 | Syntaxe | Mode | Usage |
 |---------|------|-------|
@@ -26,15 +32,68 @@ question: `Calculer $\frac{3}{4} + \frac{5}{6}$`
 | `$$...$$` | Block | Formule centrée, seule sur sa ligne |
 
 ```typescript
-// Inline : dans une phrase
-question: `Calculer $\\frac{3}{4}$ en décimal.`
+// Inline : dans une phrase (reste sur la même ligne)
+question: `La formule $E = mc^2$ est célèbre.`
 
-// Block : formule mise en valeur
+// Block : formule mise en valeur (centrée, saut de ligne)
 explanation: `D'après Pythagore :
 $$BC^2 = AB^2 + AC^2$$`
 ```
 
-## Commandes supportées (niveau Brevet)
+## Syntaxe Markdown supportée
+
+### Titres
+```markdown
+# Titre principal (h1)
+## Sous-titre (h2)
+### Section (h3)
+#### Sous-section (h4)
+```
+
+### Mise en forme du texte
+```markdown
+**texte en gras**
+*texte en italique*
+~~texte barré~~
+`code inline`
+```
+
+### Listes
+```markdown
+- Élément 1
+- Élément 2
+  - Sous-élément
+  - Sous-élément
+
+1. Premier
+2. Deuxième
+3. Troisième
+```
+
+### Code
+````markdown
+```javascript
+const x = 42;
+```
+````
+
+### Citations
+```markdown
+> Citation importante
+> sur plusieurs lignes
+```
+
+### Ligne horizontale
+```markdown
+---
+```
+
+### Liens
+```markdown
+[Texte du lien](https://example.com)
+```
+
+## Commandes LaTeX supportées (niveau Brevet)
 
 ### Fractions
 ```typescript
@@ -108,15 +167,9 @@ $$BC^2 = AB^2 + AC^2$$`
 `$v = \\frac{d}{t} \\text{ où } d \\text{ est la distance}$`
 ```
 
-### Espaces dans les formules
-```typescript
-`$a \\, b$`    // petit espace
-`$a \\; b$`    // espace moyen
-```
-
 ## Exemples complets de cartes
 
-### Exemple simple
+### Exemple simple avec formule inline
 ```typescript
 {
   id: 'math-fraction-add',
@@ -128,28 +181,52 @@ $\\frac{3}{4} = \\frac{9}{12}$ et $\\frac{5}{6} = \\frac{10}{12}$`
 }
 ```
 
-### Exemple Pythagore
+### Exemple avec Markdown complet
 ```typescript
 {
-  id: 'math-pyth-ex1',
-  deckId: 'math-pythagore',
-  question: `ABC rectangle en A, $AB = 3$ cm, $AC = 4$ cm. Calculer $BC$.`,
+  id: 'math-pythagore',
+  deckId: 'math-geometrie',
+  question: `# Théorème de Pythagore
+
+Dans un triangle rectangle avec :
+- $AB = 3$ cm
+- $AC = 4$ cm
+
+**Question :** Quelle est la longueur de $BC$ ?`,
+
   answer: `$BC = 5$ cm`,
-  explanation: `Théorème de Pythagore :
+  
+  explanation: `## Démonstration
+
+D'après le théorème de Pythagore :
 $$BC^2 = AB^2 + AC^2$$
+
+Donc :
 $$BC^2 = 3^2 + 4^2 = 9 + 16 = 25$$
-$$BC = \\sqrt{25} = 5 \\text{ cm}$$`
+$$BC = \\sqrt{25} = 5 \\text{ cm}$$
+
+> **À retenir** : Dans un triangle rectangle, le carré de l'hypoténuse est égal à la somme des carrés des deux autres côtés.`
 }
 ```
 
-### Exemple avec puissances
+### Exemple avec puissances et étapes
 ```typescript
 {
   id: 'math-puissances',
   deckId: 'math-arithmetique',
-  question: `Simplifier $2^5 \\times 2^3$`,
-  answer: `$2^8 = 256$`,
-  explanation: `$a^m \\times a^n = a^{m+n}$ donc $2^5 \\times 2^3 = 2^{5+3} = 2^8 = 256$`
+  question: `Simplifier l'expression :
+$$2^5 \\times 2^3$$`,
+  answer: `$$2^8 = 256$$`,
+  explanation: `On utilise la propriété des puissances :
+$$a^m \\times a^n = a^{m+n}$$
+
+Donc :
+$$2^5 \\times 2^3 = 2^{5+3} = 2^8 = 256$$
+
+**Propriétés utiles :**
+1. $(a^m)^n = a^{m \\times n}$
+2. $a^m \\div a^n = a^{m-n}$
+3. $a^{-n} = \\frac{1}{a^n}$`
 }
 ```
 
@@ -160,35 +237,44 @@ $$BC = \\sqrt{25} = 5 \\text{ cm}$$`
 3. ✅ Chaque `$$` ouvrant a son `$$` fermant
 4. ✅ Les accolades sont équilibrées : `{` et `}`
 5. ✅ Les exposants/indices de plus d'un caractère sont entre accolades : `^{10}` pas `^10`
+6. ✅ Les titres Markdown commencent bien par `#`
+7. ✅ Les listes utilisent `-` ou `1.`
 
 ## Page de test
 
-L'écran **Test Math** (`src/screens/MathDebugScreen.tsx`) permet de vérifier le rendu des formules.
+L'écran **Test Markdown + Math** (`src/screens/MathDebugScreen.tsx`) permet de vérifier le rendu des formules et du Markdown.
 
-## Composant utilisé
+## Composants utilisés
 
-Le projet utilise uniquement **`MathRenderer`** (`src/components/MathRenderer.tsx`) :
+| Composant | Fichier | Usage |
+|-----------|---------|-------|
+| `MarkdownMath` | `src/components/MarkdownMath.tsx` | Composant principal (Markdown + MathRenderer) |
+| `MathRenderer` | `src/components/MathRenderer.tsx` | Rendu des formules LaTeX en Unicode |
 
+### Import
 ```typescript
-import { MathRenderer } from '../components/MathRenderer';
+import { MarkdownMath } from '../components/MarkdownMath';
 
-<MathRenderer content={card.question} fontSize={20} color="#1e293b" />
+<MarkdownMath 
+  content={card.question} 
+  fontSize={20} 
+  color="#1e293b" 
+/>
 ```
 
-### Fonctionnement technique
+## Fonctionnement technique
 
-1. Le contenu est parsé pour séparer texte et formules (`$...$` / `$$...$$`)
-2. Chaque formule LaTeX est convertie en caractères Unicode
-3. Les fractions sont rendues avec un composant natif (barre de fraction visuelle)
-4. Le tout s'affiche avec des composants React Native natifs (Text, View)
-
-**Avantages :**
-- Ultra rapide (pas de WebView)
-- 100% hors-ligne
-- Aucune dépendance lourde
-- Fiable et prévisible
+1. **Parsing Markdown** : `react-native-markdown-display` parse le contenu Markdown
+2. **Détection des formules** : Dans chaque nœud de texte, on détecte `$...$` et `$$...$$`
+3. **Rendu hybride** : 
+   - Le Markdown est rendu avec des composants React Native natifs
+   - Les formules sont rendues avec `MathRenderer` (conversion Unicode)
+4. **Inline vs Block** :
+   - `$...$` s'intègre dans le flux du texte (inline)
+   - `$$...$$` crée un bloc centré avec fond coloré
 
 ## Référence
 
-- Documentation complète : voir `MATH_RENDERING_SOLUTION.md`
+- [Documentation react-native-markdown-display](https://github.com/iamacup/react-native-markdown-display)
+- [Documentation MATH_RENDERING_SOLUTION.md](./MATH_RENDERING_SOLUTION.md)
 - [Éditeur KaTeX en ligne](https://katex.org/) (pour tester la syntaxe LaTeX)

@@ -1,37 +1,83 @@
-# Rendu Mathématiques pour DNB FlashCard
+# Solution de Rendu Markdown + Mathématiques pour DNB FlashCard
 
 ## 🎯 Solution Implémentée
 
-Le projet utilise **`MathRenderer`** - un système de conversion LaTeX → Unicode natif React Native.
+Le projet utilise un **système hybride** combinant :
+- **`react-native-markdown-display`** pour le formatage Markdown
+- **`MathRenderer`** pour les formules LaTeX (conversion Unicode)
 
-**Avantages :**
+## ✅ Avantages
+
 - ✅ **Ultra rapide** - rendu natif sans WebView
 - ✅ **100% hors-ligne** - pas de dépendances réseau
-- ✅ **Léger** - ~15KB, aucune librairie lourde
-- ✅ **Fiabilité totale** - pas de JavaScript embarqué ni de WebView
-- ✅ **Fonctionne immédiatement** - aucune configuration requise
+- ✅ **Léger** - aucune librairie lourde
+- ✅ **Formatage riche** - titres, listes, gras, italique, code...
+- ✅ **Formules inline** - les `$...$` s'intègrent dans le texte
+- ✅ **Formules block** - les `$$...$$` sont centrées avec fond
 
 ## 📁 Fichiers
 
-- `src/components/MathRenderer.tsx` - Composant principal unique
+- `src/components/MarkdownMath.tsx` - Composant principal hybride
+- `src/components/MathRenderer.tsx` - Rendu des formules LaTeX
 
 ## 🔧 Utilisation
 
 ```tsx
-import { MathRenderer } from './src/components/MathRenderer';
+import { MarkdownMath } from './src/components/MarkdownMath';
 
-// Formule inline
-<MathRenderer content="$x^2 + y^2 = r^2$" />
+// Markdown avec formules inline
+<MarkdownMath 
+  content="# Pythagore
 
-// Formule block (centrée, fond coloré)
-<MathRenderer 
-  content="$$\\frac{a}{b} = \\frac{c}{d}$$"
-  fontSize={20}
+Dans un triangle rectangle :
+- $AB = 3$ cm
+- $AC = 4$ cm
+
+$$BC^2 = AB^2 + AC^2$$"
+  fontSize={18}
   color="#1e293b"
 />
 ```
 
-## 📖 Syntaxe Supportée
+## 📖 Syntaxe Markdown supportée
+
+### Titres
+```markdown
+# Titre h1
+## Titre h2
+### Titre h3
+```
+
+### Mise en forme
+```markdown
+**gras**
+*italique*
+~~barré~~
+`code`
+```
+
+### Listes
+```markdown
+- Élément
+- Élément
+
+1. Numéroté
+2. Numéroté
+```
+
+### Code
+````markdown
+```javascript
+const x = 42;
+```
+````
+
+### Citations
+```markdown
+> Citation
+```
+
+## 📖 Syntaxe Math supportée
 
 ### Opérations de base
 | LaTeX | Rendu |
@@ -45,7 +91,7 @@ import { MathRenderer } from './src/components/MathRenderer';
 ### Fractions
 | LaTeX | Rendu |
 |-------|-------|
-| `$\\frac{a}{b}$` | a/b avec barre de fraction |
+| `$\\frac{a}{b}$` | a/b avec barre |
 | `$\\frac{x^2}{2}$` | x²/2 avec barre |
 
 ### Puissances et indices
@@ -90,7 +136,7 @@ import { MathRenderer } from './src/components/MathRenderer';
 | `$\\neq$` | ≠ |
 | `$\\approx$` | ≈ |
 
-### Ensembles et divers
+### Ensembles
 | LaTeX | Rendu |
 |-------|-------|
 | `$\\in$` | ∈ |
@@ -98,10 +144,21 @@ import { MathRenderer } from './src/components/MathRenderer';
 | `$\\cap$` | ∩ |
 | `$\\emptyset$` | ∅ |
 | `$\\infty$` | ∞ |
+
+### Flèches
+| LaTeX | Rendu |
+|-------|-------|
 | `$\\rightarrow$` | → |
 | `$\\Rightarrow$` | ⇒ |
+| `$\\leftrightarrow$` | ↔ |
+| `$\\Leftrightarrow$` | ⇔ |
+
+### Calcul
+| LaTeX | Rendu |
+|-------|-------|
 | `$\\sum$` | Σ |
 | `$\\int$` | ∫ |
+| `$\\partial$` | ∂ |
 
 ### Accents
 | LaTeX | Rendu |
@@ -114,19 +171,38 @@ import { MathRenderer } from './src/components/MathRenderer';
 
 ```typescript
 {
-  question: "Calculer $$v = \\frac{d}{t}$$",
-  answer: "$$v = \\frac{100}{20} = 5$$ m/s",
-  explanation: "La formule $v = \\frac{d}{t}$ donne la vitesse"
+  question: `# Théorème de Pythagore
+
+Quelle est la longueur de l'hypoténuse dans un triangle rectangle avec :
+- $AB = 3$ cm
+- $AC = 4$ cm`,
+
+  answer: `$BC = 5$ cm`,
+
+  explanation: `## Solution
+
+D'après le théorème de Pythagore :
+$$BC^2 = AB^2 + AC^2$$
+
+Donc :
+$$BC = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5 \\text{ cm}`
 }
 ```
 
-## 🧪 Page de Test
+## 🧪 Test
 
-Une page de test est disponible dans l'app (MathDebugScreen) pour tester les formules.
+Utilisez la page **Test Markdown + Math** dans l'app pour tester le rendu.
 
 ## 📝 Notes
 
-- Utilisez `$...$` pour les formules inline
-- Utilisez `$$...$$` pour les formules en bloc (centrées, avec fond)
-- Les accolades `{}` sont automatiquement gérées
+- Utilisez `$...$` pour les formules inline (dans le texte)
+- Utilisez `$$...$$` pour les formules en bloc (centrées)
+- Les formules inline ne créent plus de saut de ligne
+- Le Markdown classique fonctionne normalement
 - Les commandes LaTeX non reconnues sont ignorées
+
+## 📊 Statistiques
+
+- **Syntaxe Markdown** : titres, listes, gras, italique, code, citations...
+- **Conversion Unicode** : supporte 50+ commandes LaTeX
+- **Taille du bundle** : ~50KB pour le composant MarkdownMath

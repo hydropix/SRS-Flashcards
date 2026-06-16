@@ -1,6 +1,6 @@
 /**
  * Écran de debug pour tester les formules mathématiques
- * Utilise le nouveau composant MathRenderer (conversion LaTeX → Unicode)
+ * Utilise le système hybride Markdown + MathRenderer
  */
 
 import React, { useState } from 'react';
@@ -14,31 +14,89 @@ import {
   Platform,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { MathRenderer, latexToUnicode } from '../components/MathRenderer';
+import { MarkdownMath } from '../components/MarkdownMath';
+import { MathRenderer } from '../components/MathRenderer';
 
 interface MathDebugScreenProps {
   navigation: any;
 }
 
 const TEST_EXAMPLES = [
-  { id: 1, name: 'Fraction', content: '$\\frac{3}{4} + \\frac{5}{6}$' },
-  { id: 2, name: 'Racine', content: '$\\sqrt{16} = 4$' },
-  { id: 3, name: 'Pythagore', content: '$$BC^2 = AB^2 + AC^2$$' },
-  { id: 4, name: 'Trigono', content: '$\\cos(\\theta) = \\frac{adj}{hyp}$' },
-  { id: 5, name: 'Quadratique', content: '$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$' },
-  { id: 6, name: 'Pi', content: '$\\pi \\approx 3.14$' },
-  { id: 7, name: 'Puissance', content: '$x^2 + y^2 = z^2$' },
-  { id: 8, name: 'Ensemble', content: '$x \\in A \\cup B$' },
-  { id: 9, name: 'Somme', content: '$\\sum_{i=1}^{n} x_i$' },
-  { id: 10, name: 'Intégrale', content: '$\\int_{a}^{b} f(x) dx$' },
-  { id: 11, name: 'Limite', content: '$\\lim_{x \\to \\infty} f(x)$' },
-  { id: 12, name: 'Grec', content: '$\\alpha + \\beta = \\gamma$' },
+  { 
+    id: 1, 
+    name: 'Fraction inline', 
+    content: 'Calculer : $\\frac{3}{4} + \\frac{5}{6}$' 
+  },
+  { 
+    id: 2, 
+    name: 'Formule block', 
+    content: '$$BC^2 = AB^2 + AC^2$$' 
+  },
+  { 
+    id: 3, 
+    name: 'Markdown + Math', 
+    content: `# Théorème de Pythagore
+
+Dans un triangle rectangle :
+- $AB = 3$ cm
+- $AC = 4$ cm
+
+La formule est : $$BC^2 = AB^2 + AC^2$$` 
+  },
+  { 
+    id: 4, 
+    name: 'Liste + Formules', 
+    content: `Calculer les expressions :
+1. $\\frac{1}{2} + \\frac{1}{3}$
+2. $\\sqrt{16} + \\sqrt{9}$
+3. $x^2 + y^2$` 
+  },
+  { 
+    id: 5, 
+    name: 'Gras & Italique', 
+    content: `La formule **$E = mc^2$** est due à *Einstein*.
+
+$$E = \\frac{mc^2}{\\sqrt{1 - \\frac{v^2}{c^2}}}$$` 
+  },
+  { 
+    id: 6, 
+    name: 'Trigonométrie', 
+    content: `Pour un angle $\\theta$ :
+$$\\cos(\\theta) = \\frac{adj}{hyp}$$
+et
+$$\\sin(\\theta) = \\frac{opp}{hyp}$$` 
+  },
+  { 
+    id: 7, 
+    name: 'Puissances', 
+    content: 'Propriétés : $a^m \\times a^n = a^{m+n}$ et $(a^m)^n = a^{m \\times n}$' 
+  },
+  { 
+    id: 8, 
+    name: 'Racines', 
+    content: '$$\\sqrt{a} \\times \\sqrt{b} = \\sqrt{ab}$$ pour $a, b \\geq 0$' 
+  },
+  { 
+    id: 9, 
+    name: 'Grec', 
+    content: 'Les angles : $\\alpha$, $\\beta$, $\\gamma$ et $\\theta$' 
+  },
+  { 
+    id: 10, 
+    name: 'Explication', 
+    content: `## Solution
+
+On utilise la formule :
+$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$
+
+**Remarque** : Le discriminant est $\\Delta = b^2 - 4ac$` 
+  },
 ];
 
 export function MathDebugScreen({ navigation }: MathDebugScreenProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [showRenderer, setShowRenderer] = useState(true);
-  const [showRawUnicode, setShowRawUnicode] = useState(false);
+  const [showMarkdown, setShowMarkdown] = useState(true);
+  const [showMathOnly, setShowMathOnly] = useState(false);
 
   const current = TEST_EXAMPLES[selectedIndex];
 
@@ -49,7 +107,7 @@ export function MathDebugScreen({ navigation }: MathDebugScreenProps) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <MaterialCommunityIcons name="arrow-left" size={24} color="#1e293b" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Test Math</Text>
+        <Text style={styles.headerTitle}>Test Markdown + Math</Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -71,7 +129,7 @@ export function MathDebugScreen({ navigation }: MathDebugScreenProps) {
         </ScrollView>
 
         {/* Code source */}
-        <Text style={styles.sectionTitle}>📝 Code LaTeX</Text>
+        <Text style={styles.sectionTitle}>📝 Code source</Text>
         <View style={styles.codeBox}>
           <Text style={styles.codeText}>{current.content}</Text>
         </View>
@@ -80,19 +138,19 @@ export function MathDebugScreen({ navigation }: MathDebugScreenProps) {
         <Text style={styles.sectionTitle}>🔧 Options d'affichage</Text>
         <View style={styles.toggleRow}>
           <TouchableOpacity 
-            style={[styles.toggle, showRenderer && styles.toggleActive]} 
-            onPress={() => setShowRenderer(!showRenderer)}
+            style={[styles.toggle, showMarkdown && styles.toggleActive]} 
+            onPress={() => setShowMarkdown(!showMarkdown)}
           >
-            <Text style={[styles.toggleText, showRenderer && styles.toggleTextActive]}>
-              MathRenderer
+            <Text style={[styles.toggleText, showMarkdown && styles.toggleTextActive]}>
+              Markdown + Math
             </Text>
           </TouchableOpacity>
           <TouchableOpacity 
-            style={[styles.toggle, showRawUnicode && styles.toggleActiveGreen]} 
-            onPress={() => setShowRawUnicode(!showRawUnicode)}
+            style={[styles.toggle, showMathOnly && styles.toggleActiveGreen]} 
+            onPress={() => setShowMathOnly(!showMathOnly)}
           >
-            <Text style={[styles.toggleText, showRawUnicode && styles.toggleTextActive]}>
-              Unicode brut
+            <Text style={[styles.toggleText, showMathOnly && styles.toggleTextActive]}>
+              MathRenderer seul
             </Text>
           </TouchableOpacity>
         </View>
@@ -100,30 +158,26 @@ export function MathDebugScreen({ navigation }: MathDebugScreenProps) {
         {/* Résultats */}
         <Text style={styles.sectionTitle}>🎨 Rendu</Text>
 
-        {showRenderer && (
+        {showMarkdown && (
           <View style={styles.resultCard}>
             <View style={[styles.resultHeader, { backgroundColor: '#ede9fe' }]}>
-              <MaterialCommunityIcons name="calculator-variant" size={18} color="#7c3aed" />
-              <Text style={styles.resultTitle}>MathRenderer (Unicode)</Text>
+              <MaterialCommunityIcons name="language-markdown" size={18} color="#7c3aed" />
+              <Text style={styles.resultTitle}>MarkdownMath (hybride)</Text>
             </View>
             <View style={styles.resultContent}>
-              <MathRenderer content={current.content} fontSize={18} />
+              <MarkdownMath content={current.content} fontSize={18} />
             </View>
           </View>
         )}
 
-        {showRawUnicode && (
+        {showMathOnly && (
           <View style={styles.resultCard}>
             <View style={[styles.resultHeader, { backgroundColor: '#d1fae5' }]}>
-              <MaterialCommunityIcons name="code-tags" size={18} color="#059669" />
-              <Text style={styles.resultTitle}>Unicode converti (texte brut)</Text>
+              <MaterialCommunityIcons name="calculator-variant" size={18} color="#059669" />
+              <Text style={styles.resultTitle}>MathRenderer (formules seules)</Text>
             </View>
             <View style={styles.resultContent}>
-              <View style={styles.unicodeBox}>
-                <Text style={styles.unicodeText}>
-                  {latexToUnicode(current.content.replace(/\$\$?/g, ''))}
-                </Text>
-              </View>
+              <MathRenderer content={current.content} fontSize={18} />
             </View>
           </View>
         )}
@@ -132,8 +186,9 @@ export function MathDebugScreen({ navigation }: MathDebugScreenProps) {
         <View style={styles.infoCard}>
           <MaterialCommunityIcons name="information" size={20} color="#6366f1" />
           <Text style={styles.infoText}>
-            Le composant MathRenderer convertit automatiquement le LaTeX en caractères Unicode. 
-            Pas besoin de WebView ni de connexion internet !
+            Le système hybride combine Markdown (titres, listes, gras) avec le rendu 
+            des formules mathématiques. Les formules $...$ s'intègrent inline et 
+            $$...$$ en bloc centré.
           </Text>
         </View>
 
@@ -220,8 +275,9 @@ const styles = StyleSheet.create({
   },
   codeText: {
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    fontSize: 14,
+    fontSize: 13,
     color: '#e2e8f0',
+    lineHeight: 20,
   },
   toggleRow: {
     flexDirection: 'row',
@@ -270,18 +326,6 @@ const styles = StyleSheet.create({
     padding: 16,
     backgroundColor: '#f8fafc',
     minHeight: 60,
-  },
-  unicodeBox: {
-    padding: 12,
-    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-    borderRadius: 8,
-    borderLeftWidth: 3,
-    borderLeftColor: '#10b981',
-  },
-  unicodeText: {
-    fontSize: 17,
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    color: '#1e293b',
   },
   infoCard: {
     flexDirection: 'row',

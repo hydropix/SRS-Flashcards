@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated, ScrollView } from 'react-native';
 import { Card } from '../types';
-import { MathRenderer } from './MathRenderer';
+import { MarkdownMath } from './MarkdownMath';
 
 // VERSION DEBUG - Affiche le contenu brut pour diagnostic
 function MathFormulaDebug({ content, label }: { content: string; label?: string }) {
@@ -148,7 +148,10 @@ export function Flashcard({ card, onFlip, revealed }: FlashcardProps) {
   return (
     <TouchableOpacity activeOpacity={0.9} onPress={flipCard} style={styles.container}>
       {/* Face avant - Question */}
-      <Animated.View style={[styles.card, styles.cardFront, frontAnimatedStyle]}>
+      <Animated.View
+        style={[styles.card, styles.cardFront, frontAnimatedStyle]}
+        pointerEvents={revealed ? 'none' : 'auto'}
+      >
         <View style={styles.cardContent}>
           <View style={styles.labelContainer}>
             <Text style={styles.label}>QUESTION</Text>
@@ -161,10 +164,10 @@ export function Flashcard({ card, onFlip, revealed }: FlashcardProps) {
             {DEBUG_MODE ? (
               <MathFormulaDebug content={card.question} label="Question (debug)" />
             ) : (
-              <MathRenderer
+              <MarkdownMath
                 content={card.question}
                 containerStyle={styles.formulaContainer}
-                fontSize={20}
+                fontSize={15}
                 color="#1e293b"
               />
             )}
@@ -173,7 +176,10 @@ export function Flashcard({ card, onFlip, revealed }: FlashcardProps) {
       </Animated.View>
 
       {/* Face arrière - Réponse */}
-      <Animated.View style={[styles.card, styles.cardBack, backAnimatedStyle]}>
+      <Animated.View
+        style={[styles.card, styles.cardBack, backAnimatedStyle]}
+        pointerEvents={revealed ? 'auto' : 'none'}
+      >
         <View style={styles.cardContent}>
           <View style={[styles.labelContainer, styles.labelAnswerContainer]}>
             <Text style={[styles.label, styles.labelAnswer]}>RÉPONSE</Text>
@@ -192,16 +198,16 @@ export function Flashcard({ card, onFlip, revealed }: FlashcardProps) {
               </>
             ) : (
               <>
-                <MathRenderer
+                <MarkdownMath
                   content={card.answer}
                   containerStyle={styles.formulaContainer}
-                  fontSize={18}
+                  fontSize={15}
                   color="#1e293b"
                 />
                 {card.explanation && (
                   <View style={styles.explanationContainer}>
                     <Text style={styles.explanationLabel}>Explication</Text>
-                    <MathRenderer
+                    <MarkdownMath
                       content={card.explanation}
                       containerStyle={styles.explanationFormulaContainer}
                       fontSize={15}
@@ -246,9 +252,8 @@ const styles = StyleSheet.create({
   },
   cardContent: {
     flex: 1,
-    paddingVertical: 16,
-    paddingHorizontal: 12,
-    overflow: 'hidden',
+    paddingVertical: 12,
+    paddingHorizontal: 10,
   },
   scrollView: {
     flex: 1,
@@ -291,8 +296,7 @@ const styles = StyleSheet.create({
   },
   formulaContainer: {
     width: '100%',
-    paddingHorizontal: 4,
-    overflow: 'hidden',
+    paddingHorizontal: 8,
   },
   question: {
     fontSize: 20,
@@ -310,7 +314,7 @@ const styles = StyleSheet.create({
   },
   explanationContainer: {
     marginTop: 16,
-    padding: 14,
+    padding: 12,
     backgroundColor: '#e0e5ec',
     borderRadius: 20,
     shadowColor: '#ffffff',
@@ -319,7 +323,6 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
     width: '100%',
-    overflow: 'hidden',
   },
   explanationLabel: {
     fontSize: 14,
